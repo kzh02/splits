@@ -12,6 +12,8 @@ input{background:#2c3444;color:#fff;border:1px solid #5a6580;padding:8px;border-
 .row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #4a5468}
 .x{float:right;background:none;color:#aab4c8}
 .small{text-align:center;color:#b8c2d6}
+p{text-align:center}
+.corner{position:absolute;top:12px;right:12px;background:none;color:#aab4c8}
 </style></head><body><div id="app"></div>
 <script>
 let S=JSON.parse(localStorage.splits||'{"routines":[],"run":null}');
@@ -62,12 +64,12 @@ function runView(){
     R.splits.forEach(s=>h+=`<div class="row"><span>${esc(s.n)}</span><span class="${cls(s.d)}">${fmt(s.d,1)}</span></div>`);
     h+=`<p><button onclick="quit()">Close</button></p>`;
   }else{
-    const t=r.tasks[R.i];
-    h+=`<button class="x" onclick="if(confirm('Abort?'))quit()">✕</button>
+    const t=r.tasks[R.i],L=R.splits[R.splits.length-1];
+    h+=`<button class="corner" onclick="if(confirm('Abort?'))quit()">✕</button>
     <div class="small" style="margin-top:40px">${esc(t.name)}</div>
     <div class="big" id="clock"></div>
     <button class="done" onclick="done()">DONE</button>
-    <p class="small ${R.splits.length?cls(total):''}">${R.splits.length?fmt(total,1):''}</p>`;
+    <p class="small">${L?`✓ ${esc(L.n)} <span class="${cls(L.d)}">${fmt(L.d,1)}</span> · total <span class="${cls(total)}">${fmt(total,1)}</span>`:''}</p>`;
   }
   $('app').innerHTML=h;
   if(R.i<r.tasks.length){
