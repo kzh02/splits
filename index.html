@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Splits</title>
+<style>
+body{font-family:sans-serif;background:#111;color:#eee;margin:auto;padding:16px;max-width:480px}
+button{background:#333;color:#eee;border:0;padding:10px 14px;border-radius:8px;font-size:16px;margin:2px}
+input{background:#222;color:#eee;border:1px solid #444;padding:8px;border-radius:8px;font-size:16px}
+.big{font-size:72px;text-align:center;margin:24px 0}
+.done{width:100%;padding:28px;font-size:26px;background:#2a7}
+.pos{color:#4d8}.neg{color:#f55}
+.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #333}
+.card{background:#1a1a1a;padding:12px;border-radius:10px;margin:12px 0}
+</style></head><body><div id="app"></div>
+<script>
+let S=JSON.parse(localStorage.splits||'{"routines":[],"run":null}');
+const save=()=>localStorage.splits=JSON.stringify(S);
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=(s,sign)=>{const neg=s<0;s=Math.abs(Math.round(s));
+  return (neg?'-':sign?'+':'')+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const cls=d=>d<0?'neg':'pos';
+let tick;
+
+function render(){clearInterval(tick);S.run?runView():home()}
+
+function home(){
+  let h='<h2>Routines</h2>';
+  S.routines.forEach((r,ri)=>{
+    h+=`<div class="card"><b>${esc(r.name)}</b>
+    <button onclick="start(${ri})">▶ Start</button>
+    <button onclick="delR(${ri})">Delete</button>`;
+    r.tasks.forEach((t,ti)=>h+=`<div class="row"><span>${esc(t.name)} — ${t.mins}m</span>
+      <button onclick="delT(${ri},${ti})">x</button></div>`);
+    h+=`<div><input id="n${ri}" placeholder="Task" size="12">
+    <input id="m${ri}" type="number" placeholder="min" style="width:60px">
+    <button onclick="addT(${ri})">+</button></div></div>`;
+  });
+  h+=`<input id="rn" placeholder="New routine"><button onclick="addR()">Add</button>`;
+  $('app').innerHTML=h;
+}
+function addR(){const n=$('rn').value.trim();if(!n)return;S.routines.push({name:n,tasks:[]});save();render()}
+function delR(i){if(confirm('Delete?')){S.routines.splice(i,1);save();render()}}
+function addT(ri){const n=$('n'+ri).value.trim(),m=+$('m'+ri).value;if(!n||!m)return;
+  S.routines[ri].tasks.push({name:n,mins:m});save();render()}
+function delT(ri,ti){S.routines[ri].tasks.splice(ti,1);save();render()}
+function start(ri){if(!S.routines[ri].tasks.length)return;
+  S.run={r:ri,i:0,t:Date.now(),splits:[]};save();render()}
+
+function runView(){
+  const R=S.run,r=S.routines[R.r];
+  if(!r){S.run=null;save();return render()}
+  const total=R.splits.reduce((a,s)=>a+s.d,0);
+  let h=`<h2>${esc(r.name)}</h2>`;
+  if(R.i>=r.tasks.length){
+    h+=`<div class="big ${cls(total)}">${fmt(total,1)}</div><p style="text-align:center">Total vs plan</p>`;
+  }else{
+    const t=r.tasks[R.i];
+    h+=`<div style="text-align:center">${esc(t.name)} (${t.mins}m)</div>
+    <div class="big" id="clock"></div>
+    <button class="done" onclick="done()">DONE</button>`;
+  }
+  h+='<div class="card">';
+  R.splits.forEach(s=>h+=`<div class="row"><span>${esc(s.n)}</span><span class="${cls(s.d)}">${fmt(s.d,1)}</span></div>`);
+  h+=`<div class="row"><b>Running total</b><b class="${cls(total)}">${fmt(total,1)}</b></div></div>
+  <button onclick="quit()">${R.i>=r.tasks.length?'Close':'Abort'}</button>`;
+  $('app').innerHTML=h;
+  if(R.i<r.tasks.length){
+    const t=r.tasks[R.i],upd=()=>{
+      const left=t.mins*60-(Date.now()-R.t)/1000,c=$('clock');
+      c.textContent=fmt(left);c.className='big '+cls(left)};
+    upd();tick=setInterval(upd,250);
+  }
+}
+function done(){
+  const R=S.run,t=S.routines[R.r].tasks[R.i];
+  R.splits.push({n:t.name,d:t.mins*60-(Date.now()-R.t)/1000});
+  R.i++;R.t=Date.now();save();render();
+}
+function quit(){S.run=null;save();render()}
+render();
+</script></body></html>
