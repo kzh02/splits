@@ -38,8 +38,10 @@ function home(){
 function editView(){
   const r=S.routines[E];
   let h=`<button onclick="E=null;render()">←</button><button class="x" onclick="delR()">Delete</button><h2>${esc(r.name)}</h2>`;
-  r.tasks.forEach((t,i)=>h+=`<div class="row"><span>${esc(t.name)} · ${t.mins}m</span>
-    <button class="x" onclick="delT(${i})">✕</button></div>`);
+  r.tasks.forEach((t,i)=>h+=`<div class="row">
+    <input value="${esc(t.name)}" style="width:38%" onchange="edT(${i},'name',this.value)">
+    <input type="number" value="${t.mins}" style="width:56px" onchange="edT(${i},'mins',this.value)">
+    <span><button onclick="mvT(${i})">↑</button><button onclick="delT(${i})">✕</button></span></div>`);
   h+=`<p><input id="tn" placeholder="Task" size="12">
   <input id="tm" type="number" placeholder="min" style="width:60px">
   <button onclick="addT()">+</button></p>`;
@@ -51,6 +53,12 @@ function delR(){if(confirm('Delete routine?')){S.routines.splice(E,1);E=null;sav
 function addT(){const n=$('tn').value.trim(),m=+$('tm').value;if(!n||!m)return;
   S.routines[E].tasks.push({name:n,mins:m});save();render()}
 function delT(i){S.routines[E].tasks.splice(i,1);save();render()}
+function edT(i,k,v){const t=S.routines[E].tasks[i];
+  if(k=='mins'){v=+v}else{v=v.trim()}
+  if(!v)return render();
+  t[k]=v;save()}
+function mvT(i){if(!i)return;const a=S.routines[E].tasks;
+  [a[i-1],a[i]]=[a[i],a[i-1]];save();render()}
 function start(i){if(!S.routines[i].tasks.length){E=i;return render()}
   S.run={r:i,i:0,t:Date.now(),splits:[]};save();render()}
 
