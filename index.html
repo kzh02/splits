@@ -64,12 +64,13 @@ function runView(){
     R.splits.forEach(s=>h+=`<div class="row"><span>${esc(s.n)}</span><span class="${cls(s.d)}">${fmt(s.d,1)}</span></div>`);
     h+=`<p><button onclick="quit()">Close</button></p>`;
   }else{
-    const t=r.tasks[R.i],L=R.splits[R.splits.length-1];
+    const t=r.tasks[R.i];
     h+=`<button class="corner" onclick="if(confirm('Abort?'))quit()">✕</button>
     <div class="small" style="margin-top:40px">${esc(t.name)}</div>
     <div class="big" id="clock"></div>
     <button class="done" onclick="done()">DONE</button>
-    <p class="small">${L?`✓ ${esc(L.n)} <span class="${cls(L.d)}">${fmt(L.d,1)}</span> · total <span class="${cls(total)}">${fmt(total,1)}</span>`:''}</p>`;
+    ${R.splits.map(s=>`<div class="row"><span>✓ ${esc(s.n)}</span><span class="${cls(s.d)}">${fmt(s.d,1)}</span></div>`).join('')}
+    <p class="small">${R.splits.length?`total <span class="${cls(total)}">${fmt(total,1)}</span>`:''}</p>`;
   }
   $('app').innerHTML=h;
   if(R.i<r.tasks.length){
